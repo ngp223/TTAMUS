@@ -2,6 +2,7 @@ import random
 from datetime import datetime
 from appium.webdriver.common.appiumby import AppiumBy
 from features.pages.base_page import BasePage
+from selenium.common.exceptions import TimeoutException
 
 
 class RolesPage(BasePage):
@@ -37,9 +38,8 @@ class RolesPage(BasePage):
     def _in_list(self, name):
         try:
             return self.wait_visibility(self.by_text(name), timeout=5)
-        except Exception:
-            self.scroll_text_any(name)
-            return self.wait_visibility(self.by_text(name), timeout=5)
+        except TimeoutException:
+            return self.scroll_text_any(name)
 
     def access_roles(self):
         self.open_menu("Roles")

@@ -71,8 +71,11 @@ class SettingsPage(BasePage):
 
     def appearance(self):
         self.click(self.APPEARANCE)
-        for group in self.APPEARANCE_OPTIONS:
-            self.click(self.by_text(random.choice(group)))
+        originals = ["Sistema", "IBM Plex Sans", "Amplio"]
+        for group, original in zip(self.APPEARANCE_OPTIONS, originals):
+            self.click(self.by_text(random.choice([o for o in group if o != original])))
+        for original in originals:
+            self.click(self.by_text(original))
 
     def accessibility(self):
         self.click(self.ACCESSIBILITY)
