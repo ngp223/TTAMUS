@@ -4,6 +4,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException, TimeoutException, InvalidSelectorException
 from appium.webdriver.common.appiumby import AppiumBy
 from features.config.test_config import WEBVIEW_CONTEXT
+import time
 
 
 class BasePage:
@@ -26,6 +27,7 @@ class BasePage:
     def by_text_contains(text):
         return AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().textContains("{text}")'
 
+    @staticmethod
     def by_text_matches(regex):
         return AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().textMatches("{regex}")'
 
@@ -163,3 +165,20 @@ class BasePage:
             print(f"Fecha encontrada: {found.get('date')!r} | esperada: {expected_date!r}")
             print(f"Importe encontrado: {found.get('amount')!r} | esperado: {expected_amount!r}")
             return False
+
+    def check_toast_message(self, message, timeout=15):
+        try:
+            self.driver.switch_to.context(WEBVIEW_CONTEXT)
+            end_time = time.monotonic() + timeout
+            while time.monotonic() < end_time:
+                texts = self.driver.execute_script(
+                    "return Array.from(document.querySelectorAll('.tam-toast__msg')).map(e => e.textContent.trim())"
+                )
+                if any(message.lower() in text.lower() for text in texts):
+                    print(f"SI: {message}")
+                    return True
+                time.sleep(0.1)
+            print(f"NO: {message}")
+            raise TimeoutException(f"No se encontró el mensaje: {message}")
+        finally:
+            self.driver.switch_to.context("NATIVE_APP")

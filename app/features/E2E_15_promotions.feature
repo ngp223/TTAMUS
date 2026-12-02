@@ -1,4 +1,3 @@
-
 Feature: Promotions POS
 
   Background:
