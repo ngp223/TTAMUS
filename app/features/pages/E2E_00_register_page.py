@@ -1,26 +1,30 @@
 from datetime import datetime
 from appium.webdriver.common.appiumby import AppiumBy
-from features.config.test_config import TEST_PASSWORD, WAIT_TIMEOUT
+from features.config.test_config import TEST_PASSWORD,TEST_PASSWORD_TERMINAL, WAIT_TIMEOUT
 from features.pages.base_page import BasePage
 import time
 
 
 class RegisterPage(BasePage):
-    CLICK_CREATE_ACCOUNT = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tamus-pos-tam-auth-page-auth-page--activation-1-div-auth-layout-1-div-auth-1-p-auth-switch-1-button-auth-switch__link-1")')
-    USER = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-3")')
-    EMAIL = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-4")')
-    PASSWORD = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-5")')
-    REPEAT_PASSWORD = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-6")')
-    BUSINESS_TYPE = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tamus-pos-tam-auth-page-1-div-auth-layout-1-div-auth-1-tam-card-tam-card-1-div-auth-card__body-1-div-reg-business-1-tam-business-type-picker-1-div-biz-1-button-biz__item-1")')
-    NAME = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-7")')
-    TAX_TERRITORY_DROPDOWN = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-select-1-span-tam-select__value-1")')
-    TAX_TERRITORY_OPTION = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-select-1-opt-0")')
+    CLICK_CREATE_ACCOUNT = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("Crear cuenta")')
+    USER = BasePage.by_id("auth-reg-company-name")
+    EMAIL = BasePage.by_id("auth-reg-email")
+    PASSWORD = BasePage.by_id("auth-reg-password")
+    REPEAT_PASSWORD = BasePage.by_id("auth-reg-password-confirm")
+    EMAIL_TERMINAL = BasePage.by_id("auth-reg-terminal-email")
+    PASSWORD_TERMINAL = BasePage.by_id("auth-reg-terminal-password")
+    REPEAT_PASSWORD_TERMINAL = BasePage.by_id("auth-reg-terminal-password-confirm")
+    BUSINESS_TYPE = BasePage.by_id("business-type-hosteleria")
+    BRAND = BasePage.by_id("auth-reg-brand-0-name")
+    NAME = BasePage.by_id("auth-reg-restaurant-0-name")
+    PROVINCE = BasePage.by_id("auth-reg-restaurant-0-province-span-tam-select__value-1")
+    CITY = BasePage.by_id("auth-reg-restaurant-0-province-opt-6")
     CONTINUE = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("Continuar")')
-    LEGAL_NAME = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-10")')
-    PLAN = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tamus-pos-tam-auth-page-1-div-auth-layout-1-div-auth-1-tam-card-tam-card-1-div-auth-card__body-1-div-plan-grid-1-button-plan-card-2")')
-    ADMIN = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-16")')
-    EMAIL_ADMIN = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-17")')
-    PIN = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("tam-input-18")')
+    LEGAL_NAME = BasePage.by_id("auth-reg-corporation-0-legal-name")
+    PLAN = BasePage.by_id("auth-reg-plan-basic")
+    ADMIN = BasePage.by_id("auth-reg-admin-name")
+    EMAIL_ADMIN = BasePage.by_id("auth-reg-admin-email")
+    PIN = BasePage.by_id("auth-reg-admin-pin")
     CREATE_ACCOUNT_LOGIN = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("Crear cuenta y entrar")')
     SALES = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("VENTAS")')
 
@@ -31,33 +35,50 @@ class RegisterPage(BasePage):
         self.password_create = None
         self.create_admin = None
         self.initial_admin = None
+        self.create_email_terminal = None
+        self.password_create_terminal = None
+        self.create_admin_terminal = None
+        self.initial_admin_terminal = None
 
     def click_create_account(self):
         self.click(self.CLICK_CREATE_ACCOUNT)
 
     def fill_mandatory_fields(self):
         password = TEST_PASSWORD
+        password_terminal = TEST_PASSWORD_TERMINAL
         hour_date = datetime.now().strftime('%d%m%Y%H%M%S')
         user = f"UsuarioQA_{hour_date}"
         email = f"{user}@sharklasers.com"
         comercial_name = f"NombreComercialQA_{hour_date}"
+        comercial_brand = f"NombreMarcaQA_{hour_date}"
         legal_name = f"RazonSocialQA_{hour_date}"
         admin = f"AdministradorQA_{hour_date}"
+        admin_terminal = f"AdministradorTerminalQA_{hour_date}"
         email_admin = f"{admin}@sharklasers.com"
+        email_terminal = f"{admin_terminal}@sharklasers.com"
         self.create_user = user
         self.create_email = email
         self.password_create = password
         self.create_admin = admin
+        self.create_email_terminal = email_terminal
+        self.password_create_terminal = password_terminal
+        self.create_admin_terminal = admin_terminal
         self.initial_admin = admin[0]
+        self.initial_admin_terminal = admin[0]
         self.write(self.USER, comercial_name)
         self.write(self.EMAIL, email)
         self.write(self.PASSWORD, password)
         self.write(self.REPEAT_PASSWORD, password)
+        self.write(self.EMAIL_TERMINAL, email_terminal)
+        self.write(self.PASSWORD_TERMINAL, password_terminal)
+        self.write(self.REPEAT_PASSWORD_TERMINAL, password_terminal)
         self.click(self.BUSINESS_TYPE)
+        self.scroll_text_any("Continuar")
         self.click(self.CONTINUE)
+        self.write(self.BRAND, comercial_brand)
         self.write(self.NAME, comercial_name)
-        self.click(self.TAX_TERRITORY_DROPDOWN)
-        self.click(self.TAX_TERRITORY_OPTION)
+        self.click(self.PROVINCE)
+        self.click(self.CITY)
         self.click(self.CONTINUE)
         self.write(self.LEGAL_NAME, legal_name)
         self.click(self.CONTINUE)
@@ -65,7 +86,7 @@ class RegisterPage(BasePage):
         self.click(self.CONTINUE)
         self.write(self.ADMIN, admin)
         self.write(self.EMAIL_ADMIN, email_admin)
-        self.write(self.PIN, "DemoQA1234")
+        self.write(self.PIN, "DemoQA1234!")
         self.click(self.CREATE_ACCOUNT_LOGIN)
         time.sleep(2)
 
