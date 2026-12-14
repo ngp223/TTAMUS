@@ -22,7 +22,7 @@ class LoginPage(BasePage):
             self.click((AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{digit}")'))
 
     def login_in(self):
-        self.driver.switch_to.context("NATIVE_APP")
+        #self.driver.switch_to.context("NATIVE_APP")
         in_pos = EC.any_of(
             EC.visibility_of_element_located(self.EXPAND),
             EC.visibility_of_element_located(self.POS_SHELL))
