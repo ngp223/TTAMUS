@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -11,6 +12,17 @@ class BasePage:
     EDIT = (AppiumBy.ACCESSIBILITY_ID, "Editar")
     DELETE = (AppiumBy.ACCESSIBILITY_ID, "Eliminar")
     CONFIRM_DELETE = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("confirm-modal-accept")')
+    EXPAND_MENU = (AppiumBy.ACCESSIBILITY_ID, "Expandir menú")
+    MANAGEMENT = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("Gestión")')
+    MENU_WITHOUT_MANAGEMENT = (
+        "Vista de mesas",
+        "Reservas",
+        "Cerrar caja",
+        "Cerrar Caja",
+        "Mapa de mesas",
+        "Usuarios",
+        "Peticiones"
+    )
 
     def __init__(self, driver):
         self.driver = driver
@@ -34,6 +46,25 @@ class BasePage:
     @staticmethod
     def by_row_text(text):
         return AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{text}").className("android.widget.TextView")'
+
+    def ensure_menu_expanded(self, content_locator, timeout=15):
+        elements = self.driver.find_elements(*content_locator)
+        if any(element.is_displayed() for element in elements):
+            return
+        expand_buttons = self.driver.find_elements(*self.EXPAND_MENU)
+        if expand_buttons and expand_buttons[0].is_displayed():
+            self.click(self.EXPAND_MENU, timeout)
+        WebDriverWait(self.driver, timeout).until(
+            lambda driver: any(element.is_displayed()
+                for element in driver.find_elements(*self.EXPAND_MENU))
+                           or any(element.is_displayed()
+                for element in driver.find_elements(*content_locator)))
+        destination = content_locator[1]
+        if not any(text in destination for text in self.MENU_WITHOUT_MANAGEMENT):
+            self.click(self.MANAGEMENT, timeout)
+        WebDriverWait(self.driver, timeout).until(
+            lambda driver: any(element.is_displayed()
+                for element in driver.find_elements(*content_locator)))
 
     def wait_clickable(self, locator, timeout=15):
         return WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(locator))

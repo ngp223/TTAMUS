@@ -1,4 +1,3 @@
-
 from appium.webdriver.common.appiumby import AppiumBy
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
@@ -28,20 +27,11 @@ class ReservationPage(BasePage):
     CHARGE = BasePage.by_text(f"Cobrar {EXPECTED_AMOUNT}")
     CHARGE_BUTTON = (AppiumBy.ID, "tamus-pos-tam-layout-1-tam-shell-tam-shell-1-div-tam-shell__main-1-main-tam-shell__content-1-div-view-area-1-div-content-1-tam-sales-view-1-tam-payment-view-fill-1-div-pay-1-tam-card-tam-card-2-div-pay__actions-1-button-tam-btn-2")
 
-    def ensure_menu_expanded(self):
-        self.driver.switch_to.context("NATIVE_APP")
-        tables = self.driver.find_elements(*self.SEE_TABLES)
-        if any(element.is_displayed() for element in tables):
-            return
-        self.click(self.EXPAND_MENU)
-        WebDriverWait(self.driver, WAIT_TIMEOUT).until(lambda driver: any(element.is_displayed() for element in driver.find_elements(*self.SEE_TABLES)))
-
     def access_see_tables(self):
-        self.ensure_menu_expanded()
+        self.ensure_menu_expanded(self.SEE_TABLES, WAIT_TIMEOUT)
         return self.wait_visibility(self.SEE_TABLES, timeout=WAIT_TIMEOUT)
 
     def select_table(self):
-        self.ensure_menu_expanded()
         self.click(self.SEE_TABLES)
         self.click(self.MAIN_HALL, WAIT_TIMEOUT)
         self.click(self.TABLE, WAIT_TIMEOUT)
@@ -74,7 +64,6 @@ class ReservationPage(BasePage):
 
     def check_amount(self, expected):
         amount = ""
-
         def amount_matches(driver):
             nonlocal amount
             buttons = driver.find_elements(*self.CHARGE_BUTTON) or driver.find_elements(AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().textStartsWith("Cobrar ")')
