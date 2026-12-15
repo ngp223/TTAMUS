@@ -1,3 +1,4 @@
+
 from appium.webdriver.common.appiumby import AppiumBy
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
@@ -39,25 +40,25 @@ class ReservationPage(BasePage):
         if self.exists(self.MEATS, timeout=3):
             print("La mesa ya tiene comensales; se omite la selección")
             return
-        self.click(self.DINERS)
-        self.click(self.ACCEPT)
+        self.click(self.DINERS, WAIT_TIMEOUT)
+        self.click(self.ACCEPT, WAIT_TIMEOUT)
         self.wait_visibility(self.MEATS, timeout=WAIT_TIMEOUT)
 
     def select_product(self):
-        self.click(self.MEATS)
-        self.write(self.SEARCH_PRODUCT, ORDER_MEAT_PRODUCT)
+        self.click(self.MEATS, WAIT_TIMEOUT)
+        self.write(self.SEARCH_PRODUCT, ORDER_MEAT_PRODUCT, timeout=WAIT_TIMEOUT)
         self.click(self.SELECT_MEATS, WAIT_TIMEOUT)
         self.click(self.SELECT_VEGETABLE, WAIT_TIMEOUT)
         self.click(self.RARE, WAIT_TIMEOUT)
         self.click(self.ADD, WAIT_TIMEOUT)
         self.check_amount(self.CHECK_AMOUNTS[0])
-        self.write(self.SEARCH_PRODUCT, "")
-        self.write(self.SEARCH_PRODUCT, ORDER_RICE_PRODUCT)
+        self.write(self.SEARCH_PRODUCT, "", timeout=WAIT_TIMEOUT)
+        self.write(self.SEARCH_PRODUCT, ORDER_RICE_PRODUCT, timeout=WAIT_TIMEOUT)
         self.click(self.SELECT_RICE, WAIT_TIMEOUT)
         self.check_amount(self.CHECK_AMOUNTS[1])
 
     def increase_product(self):
-        self.click(self.INCREASE_PRODUCT)
+        self.click(self.INCREASE_PRODUCT, WAIT_TIMEOUT)
         self.check_amount(self.CHECK_AMOUNTS[2])
 
     def check_amount(self, expected):
@@ -84,9 +85,9 @@ class ReservationPage(BasePage):
         print(f"Ticket guardado: fecha={date!r}, importe={amount!r}")
 
     def click_pay(self):
-        self.click(self.SEND_TO_KITCHEN)
+        self.click(self.SEND_TO_KITCHEN, WAIT_TIMEOUT)
         self.click_verify_pay()
 
     def click_verify_pay(self):
         self.save_ticket_data()
-        self.click(self.CHARGE)
+        self.click(self.CHARGE, WAIT_TIMEOUT)

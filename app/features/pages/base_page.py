@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -59,6 +60,7 @@ class BasePage:
         return WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(locator))
 
     def click(self, locator, timeout=15):
+        self.wait_visibility(locator, timeout)
         element = self.wait_clickable(locator, timeout)
         element.click()
         return element
@@ -70,6 +72,9 @@ class BasePage:
     def click_and_wait_gone(self, click_locator, gone_locator, timeout=20):
         self.click(click_locator, timeout)
         self.wait_invisibility(gone_locator, timeout)
+
+    def wait_and_click(self, locator, timeout=20):
+        return self.click(locator, timeout)
 
     def confirm_delete(self, delete_locator, gone_locator, timeout=15):
         self.click(delete_locator, timeout)

@@ -9,7 +9,7 @@ from features.pages.base_page import BasePage
 class LoginPage(BasePage):
     EMAIL = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().className("android.widget.EditText").instance(0)')
     PASSWORD = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().className("android.widget.EditText").instance(1)')
-    ACTIVE_TERMINAL = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().textContains("Activar terminal")')
+    ACTIVE_TERMINAL = (AppiumBy.ANDROID_UIAUTOMATOR,'new UiSelector().resourceId("auth-activate")')
     REST1 = (AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{REST1}")')
     OPEN_REST1 = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("Entrar a este restaurante")')
     REST1_USER = (AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{REST1_USER}")')

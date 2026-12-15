@@ -1,10 +1,10 @@
 from behave import when, then
-from features.pages.E2E_02_reservationslist_page import ReservationPage
+from features.pages.E2E_02_reservationslist_page import ReservationsListPage
 
 
 @when('accedo a Reservas')
 def access_reservation(context):
-    context.reservation_page = ReservationPage(context.driver)
+    context.reservation_page = ReservationsListPage(context.driver)
     context.reservation_page.access_reservation()
 
 
