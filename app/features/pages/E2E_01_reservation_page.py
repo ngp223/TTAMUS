@@ -52,8 +52,7 @@ class ReservationPage(BasePage):
         self.click(self.RARE, WAIT_TIMEOUT)
         self.click(self.ADD, WAIT_TIMEOUT)
         self.check_amount(self.CHECK_AMOUNTS[0])
-        self.write(self.SEARCH_PRODUCT, "", timeout=WAIT_TIMEOUT)
-        self.write(self.SEARCH_PRODUCT, ORDER_RICE_PRODUCT, timeout=WAIT_TIMEOUT)
+        self.write_clean(self.SEARCH_PRODUCT, ORDER_RICE_PRODUCT, WAIT_TIMEOUT)
         self.click(self.SELECT_RICE, WAIT_TIMEOUT)
         self.check_amount(self.CHECK_AMOUNTS[1])
 

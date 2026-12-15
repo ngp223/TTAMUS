@@ -41,6 +41,10 @@ class BasePage:
     def by_menu(label):
         return AppiumBy.XPATH, f'//android.widget.Button[starts-with(@text,"{label}") or starts-with(@content-desc,"{label}")]'
 
+    @staticmethod
+    def by_resource_id_matches(value):
+        return AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().resourceIdMatches("{value}")'
+
     def _is_visible(self, locator):
         try:
             return any(e.is_displayed() for e in self.driver.find_elements(*locator))
@@ -60,7 +64,6 @@ class BasePage:
         return WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(locator))
 
     def click(self, locator, timeout=15):
-        self.wait_visibility(locator, timeout)
         element = self.wait_clickable(locator, timeout)
         element.click()
         return element
@@ -72,9 +75,6 @@ class BasePage:
     def click_and_wait_gone(self, click_locator, gone_locator, timeout=20):
         self.click(click_locator, timeout)
         self.wait_invisibility(gone_locator, timeout)
-
-    def wait_and_click(self, locator, timeout=20):
-        return self.click(locator, timeout)
 
     def confirm_delete(self, delete_locator, gone_locator, timeout=15):
         self.click(delete_locator, timeout)
@@ -89,7 +89,7 @@ class BasePage:
 
     def search_and_find(self, search_locator, text, timeout=15, attempts=3):
         for attempt in range(attempts):
-            self.write(search_locator, text, timeout)
+            self.write_clean(search_locator, text, timeout)
             try:
                 return self.wait_visibility(self.by_text(text), timeout=5)
             except TimeoutException:
@@ -175,3 +175,18 @@ class BasePage:
             raise TimeoutException(f"No se encontró el mensaje: {message}") from None
         print(f"SI: {message}")
         return True
+
+    def write_clean(self, locator, text, timeout=15):
+        element = self.wait_visibility(locator, timeout)
+        element.click()
+        element.clear()
+        if text:
+            element.send_keys(text)
+        return element
+
+    def search_and_find_row(self, search_locator, row_locator, text, timeout=5, attempts=3):
+        for attempt in range(attempts):
+            self.write_clean(search_locator, text)
+            if self.exists(row_locator, timeout):
+                return True
+        raise AssertionError(f"No aparece en listado: '{text}'")
