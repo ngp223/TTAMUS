@@ -22,13 +22,14 @@ class LoginPage(BasePage):
             self.click((AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{digit}")'))
 
     def login_in(self):
-        in_pos = EC.any_of(EC.visibility_of_element_located(self.EXPAND), EC.visibility_of_element_located(self.POS_SHELL))
+        in_pos = EC.any_of(EC.visibility_of_element_located(self.EXPAND),EC.visibility_of_element_located(self.POS_SHELL))
         try:
             WebDriverWait(self.driver, 8).until(in_pos)
         except TimeoutException:
             self.wait_visibility(self.EMAIL)
             self.write(self.EMAIL, TEST_EMAIL)
             self.write(self.PASSWORD, TEST_PASSWORD)
+            self.driver.hide_keyboard()
             self.click(self.ACTIVE_TERMINAL, 10)
             self.click(self.REST1)
             self._enter_pin(REST1_PIN)
