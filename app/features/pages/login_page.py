@@ -7,9 +7,9 @@ from features.pages.base_page import BasePage
 
 
 class LoginPage(BasePage):
-    EMAIL = (AppiumBy.CSS_SELECTOR, 'input[type="email"]')
-    PASSWORD = (AppiumBy.CSS_SELECTOR, 'input[type="password"]')
-    ACTIVE_TERMINAL = (AppiumBy.XPATH, '//button[contains(normalize-space(.), "Activar terminal")]')
+    EMAIL = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().className("android.widget.EditText").instance(0)')
+    PASSWORD = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().className("android.widget.EditText").instance(1)')
+    ACTIVE_TERMINAL = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().textContains("Activar terminal")')
     REST1 = (AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{REST1}")')
     OPEN_REST1 = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("Entrar a este restaurante")')
     REST1_USER = (AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{REST1_USER}")')
@@ -22,18 +22,14 @@ class LoginPage(BasePage):
             self.click((AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{digit}")'))
 
     def login_in(self):
-        #self.driver.switch_to.context("NATIVE_APP")
-        in_pos = EC.any_of(
-            EC.visibility_of_element_located(self.EXPAND),
-            EC.visibility_of_element_located(self.POS_SHELL))
+        in_pos = EC.any_of(EC.visibility_of_element_located(self.EXPAND), EC.visibility_of_element_located(self.POS_SHELL))
         try:
-            WebDriverWait(self.driver, 8).until(in_pos)  # ya está logado
+            WebDriverWait(self.driver, 8).until(in_pos)
         except TimeoutException:
-            self.wait_visibility_contexts(self.EMAIL)
+            self.wait_visibility(self.EMAIL)
             self.write(self.EMAIL, TEST_EMAIL)
             self.write(self.PASSWORD, TEST_PASSWORD)
-            WebDriverWait(self.driver, 10).until(EC.element_to_be_clickable(self.ACTIVE_TERMINAL)).click()
-            self.driver.switch_to.context("NATIVE_APP")
+            self.click(self.ACTIVE_TERMINAL, 10)
             self.click(self.REST1)
             self._enter_pin(REST1_PIN)
             self.scroll_text("Entrar a este restaurante")

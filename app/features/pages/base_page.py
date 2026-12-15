@@ -1,11 +1,8 @@
-
 from datetime import datetime
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException, TimeoutException, InvalidSelectorException
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException, TimeoutException
 from appium.webdriver.common.appiumby import AppiumBy
-from features.config.test_config import WEBVIEW_CONTEXT
-import time
 
 
 class BasePage:
@@ -14,15 +11,7 @@ class BasePage:
     CONFIRM_DELETE = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().resourceId("confirm-modal-accept")')
     EXPAND_MENU = (AppiumBy.ACCESSIBILITY_ID, "Expandir menú")
     MANAGEMENT = (AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().text("Gestión")')
-    MENU_WITHOUT_MANAGEMENT = (
-        "Vista de mesas",
-        "Reservas",
-        "Cerrar caja",
-        "Cerrar Caja",
-        "Mapa de mesas",
-        "Usuarios",
-        "Peticiones"
-    )
+    MENU_WITHOUT_MANAGEMENT = ("Vista de mesas", "Reservas", "Cerrar caja", "Cerrar Caja", "Mapa de mesas", "Usuarios", "Peticiones")
 
     def __init__(self, driver):
         self.driver = driver
@@ -47,24 +36,24 @@ class BasePage:
     def by_row_text(text):
         return AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{text}").className("android.widget.TextView")'
 
-    def ensure_menu_expanded(self, content_locator, timeout=15):
-        elements = self.driver.find_elements(*content_locator)
-        if any(element.is_displayed() for element in elements):
-            return
-        expand_buttons = self.driver.find_elements(*self.EXPAND_MENU)
-        if expand_buttons and expand_buttons[0].is_displayed():
+    @staticmethod
+    def by_menu(label):
+        return AppiumBy.XPATH, f'//android.widget.Button[starts-with(@text,"{label}") or starts-with(@content-desc,"{label}")]'
+
+    def _is_visible(self, locator):
+        try:
+            return any(e.is_displayed() for e in self.driver.find_elements(*locator))
+        except StaleElementReferenceException:
+            return False
+
+    def go_to_menu(self, label, timeout=15):
+        target = self.by_menu(label)
+        if self._is_visible(self.EXPAND_MENU):
             self.click(self.EXPAND_MENU, timeout)
-        WebDriverWait(self.driver, timeout).until(
-            lambda driver: any(element.is_displayed()
-                for element in driver.find_elements(*self.EXPAND_MENU))
-                           or any(element.is_displayed()
-                for element in driver.find_elements(*content_locator)))
-        destination = content_locator[1]
-        if not any(text in destination for text in self.MENU_WITHOUT_MANAGEMENT):
+            WebDriverWait(self.driver, timeout).until(lambda d: not self._is_visible(self.EXPAND_MENU), message="El menú no se expandió")
+        if label not in self.MENU_WITHOUT_MANAGEMENT and not self._is_visible(target):
             self.click(self.MANAGEMENT, timeout)
-        WebDriverWait(self.driver, timeout).until(
-            lambda driver: any(element.is_displayed()
-                for element in driver.find_elements(*content_locator)))
+        self.click(target, timeout)
 
     def wait_clickable(self, locator, timeout=15):
         return WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(locator))
@@ -108,18 +97,6 @@ class BasePage:
         self.driver.execute_script("mobile: type", {"text": str(text)})
         return element
 
-    def write_webview(self, locator, text, timeout=15):
-        try:
-            self.driver.switch_to.context(WEBVIEW_CONTEXT)
-            element = self.wait_visibility(locator, timeout)
-            element.clear()
-            element.send_keys(text)
-            return element
-        except Exception as e:
-            raise Exception(f"No se ha podido escribir en el campo {locator}: {e}")
-        finally:
-            self.driver.switch_to.context("NATIVE_APP")
-
     def exists(self, locator, timeout=3):
         try:
             WebDriverWait(self.driver, timeout).until(EC.presence_of_element_located(locator))
@@ -129,16 +106,6 @@ class BasePage:
 
     def wait_visibility(self, locator, timeout=15):
         return WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(locator))
-
-    def wait_visibility_contexts(self, locator, timeout=15):
-        try:
-            self.driver.switch_to.context("NATIVE_APP")
-            return self.wait_visibility(locator, timeout)
-        except (TimeoutException, InvalidSelectorException) as e:
-            if WEBVIEW_CONTEXT not in self.driver.contexts:
-                raise e
-            self.driver.switch_to.context(WEBVIEW_CONTEXT)
-            return self.wait_visibility(locator, timeout)
 
     def wait_invisibility(self, locator, timeout=15):
         WebDriverWait(self.driver, timeout).until(EC.invisibility_of_element_located(locator))
@@ -168,9 +135,7 @@ class BasePage:
             pass
         count = len(self.driver.find_elements(AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().scrollable(true)'))
         for i in range(max(count, 1)):
-            ui = (f'new UiScrollable(new UiSelector().scrollable(true).instance({i}))'
-                  f'.setMaxSearchSwipes({max_swipes})'
-                  f'.scrollIntoView(new UiSelector().text("{text}"))')
+            ui = f'new UiScrollable(new UiSelector().scrollable(true).instance({i})).setMaxSearchSwipes({max_swipes}).scrollIntoView(new UiSelector().text("{text}"))'
             try:
                 return self.driver.find_element(AppiumBy.ANDROID_UIAUTOMATOR, ui)
             except NoSuchElementException:
@@ -199,17 +164,9 @@ class BasePage:
 
     def check_toast_message(self, message, timeout=15):
         try:
-            self.driver.switch_to.context(WEBVIEW_CONTEXT)
-            end_time = time.monotonic() + timeout
-            while time.monotonic() < end_time:
-                texts = self.driver.execute_script(
-                    "return Array.from(document.querySelectorAll('.tam-toast__msg')).map(e => e.textContent.trim())"
-                )
-                if any(message.lower() in text.lower() for text in texts):
-                    print(f"SI: {message}")
-                    return True
-                time.sleep(0.1)
+            WebDriverWait(self.driver, timeout, poll_frequency=0.1).until(EC.visibility_of_element_located(self.by_text_contains(message)))
+        except TimeoutException:
             print(f"NO: {message}")
-            raise TimeoutException(f"No se encontró el mensaje: {message}")
-        finally:
-            self.driver.switch_to.context("NATIVE_APP")
+            raise TimeoutException(f"No se encontró el mensaje: {message}") from None
+        print(f"SI: {message}")
+        return True

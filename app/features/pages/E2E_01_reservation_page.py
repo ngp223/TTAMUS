@@ -6,11 +6,10 @@ from features.utils.save_load_files import save_ticket
 from features.config.test_config import WAIT_TIMEOUT, ORDER_HALL, ORDER_TABLE, ORDER_DINERS, ORDER_MEAT_CATEGORY, ORDER_MEAT_PRODUCT, ORDER_MEAT_SIDE, ORDER_MEAT_COOKING, ORDER_RICE_PRODUCT, ORDER_AMOUNTS
 from datetime import datetime
 
+
 class ReservationPage(BasePage):
     EXPECTED_AMOUNT = ORDER_AMOUNTS[-1]
     CHECK_AMOUNTS = ORDER_AMOUNTS
-    SEE_TABLES = BasePage.by_text("Vista de mesas")
-    EXPAND_MENU = (AppiumBy.ACCESSIBILITY_ID, "Expandir menú")
     MAIN_HALL = BasePage.by_text(ORDER_HALL)
     TABLE = BasePage.by_text(ORDER_TABLE)
     DINERS = BasePage.by_text(ORDER_DINERS)
@@ -28,11 +27,10 @@ class ReservationPage(BasePage):
     CHARGE_BUTTON = (AppiumBy.ID, "tamus-pos-tam-layout-1-tam-shell-tam-shell-1-div-tam-shell__main-1-main-tam-shell__content-1-div-view-area-1-div-content-1-tam-sales-view-1-tam-payment-view-fill-1-div-pay-1-tam-card-tam-card-2-div-pay__actions-1-button-tam-btn-2")
 
     def access_see_tables(self):
-        self.ensure_menu_expanded(self.SEE_TABLES, WAIT_TIMEOUT)
-        return self.wait_visibility(self.SEE_TABLES, timeout=WAIT_TIMEOUT)
+        self.go_to_menu("Vista de mesas")
+        return self.wait_visibility(self.MAIN_HALL, timeout=WAIT_TIMEOUT)
 
     def select_table(self):
-        self.click(self.SEE_TABLES)
         self.click(self.MAIN_HALL, WAIT_TIMEOUT)
         self.click(self.TABLE, WAIT_TIMEOUT)
         WebDriverWait(self.driver, WAIT_TIMEOUT).until(lambda d: d.find_elements(*self.ACCEPT) or d.find_elements(*self.MEATS))
@@ -64,6 +62,7 @@ class ReservationPage(BasePage):
 
     def check_amount(self, expected):
         amount = ""
+
         def amount_matches(driver):
             nonlocal amount
             buttons = driver.find_elements(*self.CHARGE_BUTTON) or driver.find_elements(AppiumBy.ANDROID_UIAUTOMATOR, 'new UiSelector().textStartsWith("Cobrar ")')
