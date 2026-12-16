@@ -18,7 +18,8 @@ SHIFT_EMPLOYEE = "Elena Aguirre"
 TABLES_SEE = "Vista de mesas"
 RESERVATIONS = "Reservas"
 PRODUCTS = "Productos"
-CASH_CLOSURE_BUTTON = "Cerrar caja"
+CASH_CLOSURE = "Cerrar caja"
+CLOSING_HISTORY = "Historial de Cierres"
 
 # Test 01
 ORDER_HALL = "Salón principal"

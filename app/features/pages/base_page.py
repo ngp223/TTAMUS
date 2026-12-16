@@ -147,23 +147,21 @@ class BasePage:
                 continue
         raise NoSuchElementException(f'No se encontró "{text}" en ninguno de los {count} scrollables')
 
-    def wait_date_amount_match(self, date_locator, amount_locator, expected_date, expected_amount, timeout=15, tolerance=60):
-        date_format = "%d/%m/%Y, %H:%M"
-        expected = datetime.strptime(expected_date.strip(), date_format)
+    def wait_date_amount_match(self, date_locator, amount_locator, expected_date, expected_amount, timeout=15,tolerance=60):
+        expected_time = datetime.strptime(expected_date.strip(), "%d/%m/%Y, %H:%M").strftime("%H:%M")
         found = {}
-
         def matches(driver):
             found["date"] = driver.find_element(*date_locator).text.strip()
             found["amount"] = driver.find_element(*amount_locator).text.strip()
-            actual = datetime.strptime(found["date"], date_format)
-            return found["amount"] == expected_amount.strip() and abs((actual - expected).total_seconds()) <= tolerance
-
+            actual_time = found["date"].split("·")[-1].strip()
+            return found["amount"] == expected_amount.strip() and actual_time == expected_time
         try:
-            WebDriverWait(self.driver, timeout, ignored_exceptions=(NoSuchElementException, StaleElementReferenceException, ValueError)).until(matches)
-            print(f"Encontrado en la primera fila: fecha={found['date']!r}, importe={found['amount']!r}")
+            WebDriverWait(self.driver, timeout,
+                          ignored_exceptions=(NoSuchElementException, StaleElementReferenceException)).until(matches)
+            print(f"Encontrado en el historial: fecha={found['date']!r}, importe={found['amount']!r}")
             return True
         except TimeoutException:
-            print(f"Fecha encontrada: {found.get('date')!r} | esperada: {expected_date!r}")
+            print(f"Fecha encontrada: {found.get('date')!r} | esperada: {expected_time!r}")
             print(f"Importe encontrado: {found.get('amount')!r} | esperado: {expected_amount!r}")
             return False
 
