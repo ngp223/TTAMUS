@@ -1,7 +1,6 @@
 from datetime import datetime
 from features.pages.base_page import BasePage
 from features.config.test_config import WAIT_TIMEOUT, RESERVATIONS
-import time
 
 
 class ReservationsListPage(BasePage):

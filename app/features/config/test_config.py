@@ -1,3 +1,8 @@
+# Variables generales
+WAIT_TIMEOUT = 10
+WEBVIEW_CONTEXT = "WEBVIEW_com.tamus.pos"
+
+# Variables de Login
 TEST_EMAIL = "demo@tamus.test"
 TEST_PASSWORD = "Demo1234!"
 TEST_PASSWORD_TERMINAL = "Terminal1234!"
@@ -7,8 +12,15 @@ REST1_USER = "Í Íñigo Etxebarria Encargado"
 REST1_USER_PIN = "2345"
 INITIAL_USER = "IE"
 REST2_PIN = "2222"
-WEBVIEW_CONTEXT = "WEBVIEW_com.tamus.pos"
-WAIT_TIMEOUT = 10
+SHIFT_EMPLOYEE = "Elena Aguirre"
+
+# Opciones
+TABLES_SEE = "Vista de mesas"
+RESERVATIONS = "Reservas"
+PRODUCTS = "Productos"
+CASH_CLOSURE_BUTTON = "Cerrar caja"
+
+# Test 01
 ORDER_HALL = "Salón principal"
 ORDER_TABLE = "SAL-04"
 ORDER_DINERS = "3"
@@ -23,4 +35,4 @@ MENU_TYPE_PEPPERS = "Pimientos de Gernika"
 MENU_TYPE_SALADS = "Ensaladas"
 MENU_TYPE_SALAD_CESAR = "Ensalada César"
 ZONE_SUPPLEMENT = "Suplemento terraza"
-SHIFT_EMPLOYEE = "Elena Aguirre"
+
