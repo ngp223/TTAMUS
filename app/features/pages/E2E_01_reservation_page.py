@@ -1,10 +1,9 @@
-
 from appium.webdriver.common.appiumby import AppiumBy
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from features.pages.base_page import BasePage
 from features.utils.save_load_files import save_ticket
-from features.config.test_config import WAIT_TIMEOUT, ORDER_HALL, ORDER_TABLE, ORDER_DINERS, ORDER_MEAT_CATEGORY, ORDER_MEAT_PRODUCT, ORDER_MEAT_SIDE, ORDER_MEAT_COOKING, ORDER_RICE_PRODUCT, ORDER_AMOUNTS
+from features.config.test_config import TABLES_SEE, WAIT_TIMEOUT, ORDER_HALL, ORDER_TABLE, ORDER_DINERS, ORDER_MEAT_CATEGORY, ORDER_MEAT_PRODUCT, ORDER_MEAT_SIDE, ORDER_MEAT_COOKING, ORDER_RICE_PRODUCT, ORDER_AMOUNTS
 from datetime import datetime
 
 
@@ -28,7 +27,7 @@ class ReservationPage(BasePage):
     CHARGE_BUTTON = (AppiumBy.ID, "tamus-pos-tam-layout-1-tam-shell-tam-shell-1-div-tam-shell__main-1-main-tam-shell__content-1-div-view-area-1-div-content-1-tam-sales-view-1-tam-payment-view-fill-1-div-pay-1-tam-card-tam-card-2-div-pay__actions-1-button-tam-btn-2")
 
     def access_see_tables(self):
-        self.go_to_menu("Vista de mesas")
+        self.go_to_menu(TABLES_SEE)
         return self.wait_visibility(self.MAIN_HALL, timeout=WAIT_TIMEOUT)
 
     def select_table(self):

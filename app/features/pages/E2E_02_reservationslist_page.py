@@ -1,6 +1,6 @@
 from datetime import datetime
 from features.pages.base_page import BasePage
-from features.config.test_config import WAIT_TIMEOUT
+from features.config.test_config import WAIT_TIMEOUT, RESERVATIONS
 import time
 
 
@@ -9,7 +9,7 @@ class ReservationsListPage(BasePage):
     VIEW_LIST = BasePage.by_id("reservations-view-list")
     NAME = BasePage.by_id("reservation-name")
     SEARCH_RESERVATION = BasePage.by_id("reservations-search")
-    SAVE_RESERVATION = BasePage.by_text("Guardar reserva")
+    SAVE_RESERVATION = BasePage.by_id("reservation-save")
     RECORD_ARRIVAL = BasePage.by_text("Marcar llegada")
     EDIT = BasePage.by_text("Editar")
     CANCEL = BasePage.by_text("Cancelar")
@@ -22,7 +22,7 @@ class ReservationsListPage(BasePage):
         self.created_reservation = None
 
     def access_reservation(self):
-        self.go_to_menu("Reservas")
+        self.go_to_menu(RESERVATIONS)
         return self.wait_visibility(self.RESERVATION, timeout=WAIT_TIMEOUT)
 
     def create_reservation(self):
