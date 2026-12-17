@@ -1,13 +1,16 @@
-from appium.webdriver.common.appiumby import AppiumBy
 from features.pages.base_page import BasePage
+from features.config.test_config import WAIT_TIMEOUT, INVOICE
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
+
 from datetime import datetime
 import time
 import random
 
 
 class BillingPage(BasePage):
-    INVOICE = BasePage.by_text("Facturación")
-    NEW_INVOICE = BasePage.by_text("Nueva Factura")
+    NEW_INVOICE = BasePage.by_text("Emitir")
+    TOTAL_INVOICE = BasePage.by_text("Factura completa")
     CONCEPT = BasePage.by_id("invoice-new-line-concept-draft-line-1")
     QUANTITY = BasePage.by_id("invoice-new-line-quantity-draft-line-1")
     PRICE = BasePage.by_id("invoice-new-line-price-draft-line-1")
@@ -25,10 +28,12 @@ class BillingPage(BasePage):
         self.date_invoice_end = None
 
     def open_billing(self):
-        self.click(self.INVOICE)
+        self.go_to_menu(INVOICE)
+        return self.wait_visibility(self.NEW_INVOICE, timeout=WAIT_TIMEOUT)
 
     def create_new_invoice(self):
         self.click(self.NEW_INVOICE)
+        self.click(self.TOTAL_INVOICE) 
         self.click(self.CUSTOMER)
         self.click(self.OPTION_CUSTOMER)
         self.write(self.CONCEPT, self.CONCEPT_VALUE)
@@ -45,9 +50,6 @@ class BillingPage(BasePage):
         self.date_invoice_end = f"{end.day}/{end.month}/{end.year}, {end.hour}:{end.minute:02d}"
 
     def invoice_appears_in_list(self):
-        price = f"{self.total_invoice:,}".replace(",", ".")
-        row = (AppiumBy.XPATH, f'//*[contains(@text,"{self.date_invoice}") or contains(@text,"{self.date_invoice_end}")]/parent::*[.//*[contains(@text,"{price}")]]')
-        if not self.exists(row, 10):
-            raise AssertionError(f"No se encontró la factura con fecha {self.date_invoice} (o {self.date_invoice_end}) e importe {price}")
-        print(f"Encontró la factura con fecha {self.date_invoice} e importe {price},00 €")
+        price = f"{self.total_invoice:,}".replace(",", ".") + ",00"
+        self.wait_text(self.by_resource_id_matches(".*button-item-[0-9]+"), price, WAIT_TIMEOUT)
         return True

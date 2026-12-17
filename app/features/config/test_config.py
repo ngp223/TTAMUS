@@ -20,6 +20,8 @@ RESERVATIONS = "Reservas"
 PRODUCTS = "Productos"
 CASH_CLOSURE = "Cerrar caja"
 CLOSING_HISTORY = "Historial de Cierres"
+TICKET_HISTORY = "Historial de Tickets"
+INVOICE = "Facturación"
 
 # Test 01
 ORDER_HALL = "Salón principal"
