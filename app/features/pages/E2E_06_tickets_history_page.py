@@ -1,16 +1,16 @@
 from features.pages.base_page import BasePage
 from features.utils.save_load_files import load_ticket
-from features.config.test_config import WAIT_TIMEOUT
+from features.config.test_config import WAIT_TIMEOUT, TICKET_HISTORY
 
 
 class TicketsHistoryPage(BasePage):
     ROW = "tamus-pos-tam-layout-1-tam-shell-tam-shell-1-div-tam-shell__main-1-main-tam-shell__content-1-div-view-area-1-div-content-1-tam-historial-tickets-page-1-tam-card-tam-card-1-div-tbody-1-div-row-1-span-col-"
-    TICKET_HISTORY = BasePage.by_text("Historial de Tickets")
     DATE_FIRST_TICKET = BasePage.by_id(ROW + "2")
     AMOUNT_FIRST_TICKET = BasePage.by_id(ROW + "3")
 
     def open_tickets_history(self):
-        self.click(self.TICKET_HISTORY)
+        self.go_to_menu(TICKET_HISTORY)
+        return self.wait_visibility(self.DATE_FIRST_TICKET, timeout=WAIT_TIMEOUT)
 
     def verify_tickets_history(self):
         saved_ticket = load_ticket()
@@ -21,4 +21,4 @@ class TicketsHistoryPage(BasePage):
             raise AssertionError("No se encontró el ticket esperado en el historial")
 
     def find_ticket(self, expected_date, expected_amount):
-        return self.wait_date_amount_match(self.DATE_FIRST_TICKET, self.AMOUNT_FIRST_TICKET, expected_date, expected_amount, timeout=WAIT_TIMEOUT)
+        return self.wait_ticket_match(self.DATE_FIRST_TICKET, self.AMOUNT_FIRST_TICKET, expected_date, expected_amount, timeout=WAIT_TIMEOUT)

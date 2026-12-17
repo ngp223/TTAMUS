@@ -147,23 +147,36 @@ class BasePage:
                 continue
         raise NoSuchElementException(f'No se encontró "{text}" en ninguno de los {count} scrollables')
 
-    def wait_date_amount_match(self, date_locator, amount_locator, expected_date, expected_amount, timeout=15,tolerance=60):
-        expected_time = datetime.strptime(expected_date.strip(), "%d/%m/%Y, %H:%M").strftime("%H:%M")
+    def _wait_row_match(self, date_locator, amount_locator, date_matches, expected_date, expected_amount, timeout):
         found = {}
+
         def matches(driver):
             found["date"] = driver.find_element(*date_locator).text.strip()
             found["amount"] = driver.find_element(*amount_locator).text.strip()
-            actual_time = found["date"].split("·")[-1].strip()
-            return found["amount"] == expected_amount.strip() and actual_time == expected_time
+            return date_matches(found["date"]) and found["amount"] == expected_amount.strip()
+
         try:
             WebDriverWait(self.driver, timeout,
                           ignored_exceptions=(NoSuchElementException, StaleElementReferenceException)).until(matches)
             print(f"Encontrado en el historial: fecha={found['date']!r}, importe={found['amount']!r}")
             return True
         except TimeoutException:
-            print(f"Fecha encontrada: {found.get('date')!r} | esperada: {expected_time!r}")
+            print(f"Fecha encontrada: {found.get('date')!r} | esperada: {expected_date!r}")
             print(f"Importe encontrado: {found.get('amount')!r} | esperado: {expected_amount!r}")
             return False
+
+    def wait_date_amount_match(self, date_locator, amount_locator, expected_date, expected_amount, timeout=15, tolerance=60):
+        # Cierres: en pantalla la hora va después de "·"
+        expected_time = datetime.strptime(expected_date.strip(), "%d/%m/%Y, %H:%M").strftime("%H:%M")
+        return self._wait_row_match(date_locator, amount_locator,
+                                    lambda text: text.split("·")[-1].strip() == expected_time,
+                                    expected_time, expected_amount, timeout)
+
+    def wait_ticket_match(self, date_locator, amount_locator, expected_date, expected_amount, timeout=15):
+        # Tickets: en pantalla aparece "dd/mm/aaaa, HH:MM"
+        return self._wait_row_match(date_locator, amount_locator,
+                                    lambda text: text == expected_date.strip(),
+                                    expected_date, expected_amount, timeout)
 
     def check_toast_message(self, message, timeout=15):
         try:
