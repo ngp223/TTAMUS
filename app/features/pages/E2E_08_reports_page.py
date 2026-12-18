@@ -1,9 +1,9 @@
 from features.pages.base_page import BasePage
 from features.utils.mobile_utils import MobileUtils
+from features.config.test_config import WAIT_TIMEOUT, REPORTS
 
 
 class ReportsPage(BasePage):
-    REPORTS = BasePage.by_text("Informes")
     CATEGORIES = BasePage.by_text("Categorías Distribución de ventas por familia de productos. Abrir informe")
     TITLE_CATEGORIES = BasePage.by_text("Categorías")
     DISTRIBUTION = BasePage.by_text("Distribución")
@@ -14,7 +14,8 @@ class ReportsPage(BasePage):
         self.mobile = MobileUtils(driver)
 
     def open_reports(self):
-        self.click(self.REPORTS)
+        self.go_to_menu(REPORTS)
+        return self.wait_visibility(REPORTS, timeout=WAIT_TIMEOUT)
 
     def open_categories_report(self):
         self.click(self.CATEGORIES)

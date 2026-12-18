@@ -1,8 +1,5 @@
 from features.pages.base_page import BasePage
 from features.config.test_config import WAIT_TIMEOUT, INVOICE
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
-
 from datetime import datetime
 import time
 import random
