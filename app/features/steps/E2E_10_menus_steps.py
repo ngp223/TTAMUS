@@ -23,6 +23,11 @@ def verify_modified_menu(context):
     context.menus_page.verify_modified_menu()
 
 
+@then('exporto el menu')
+def export_menu(context):
+    context.menus_page.export_menu()
+
+
 @then('borro el menu')
 def delete_menu(context):
     context.menus_page.delete_menu()

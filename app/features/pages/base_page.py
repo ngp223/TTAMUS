@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -59,6 +58,11 @@ class BasePage:
         if label not in self.MENU_WITHOUT_MANAGEMENT and not self._is_visible(target):
             self.click(self.MANAGEMENT, timeout)
         self.click(target, timeout)
+
+    def open_section(self, label, own_locator, timeout=15):
+        # Si ya está en su página no hace nada; si no, la busca en el menú
+        if not self._is_visible(own_locator):
+            self.go_to_menu(label, timeout)
 
     def wait_clickable(self, locator, timeout=15):
         return WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(locator))
