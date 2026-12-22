@@ -1,27 +1,24 @@
+from appium.webdriver.common.appiumby import AppiumBy
 from features.pages.base_page import BasePage
-from features.utils.mobile_utils import MobileUtils
-from features.config.test_config import WAIT_TIMEOUT, REPORTS
+from features.config.test_config import WAIT_TIMEOUT, REPORTS, SHIFT_EMPLOYEE, SHIFT_EMPLOYEE2
 
 
 class ReportsPage(BasePage):
-    CATEGORIES = BasePage.by_text("Categorías Distribución de ventas por familia de productos. Abrir informe")
-    TITLE_CATEGORIES = BasePage.by_text("Categorías")
-    DISTRIBUTION = BasePage.by_text("Distribución")
-    CARNES = BasePage.by_text(" Carnes")
-
-    def __init__(self, driver):
-        super().__init__(driver)
-        self.mobile = MobileUtils(driver)
+    PERSONAL = (AppiumBy.ACCESSIBILITY_ID, "Personal: Abrir informe")
+    CONTENT = (AppiumBy.CLASS_NAME, "android.webkit.WebView")
+    TEXT_FIND = "Gasto por comensal"
 
     def open_reports(self):
         self.go_to_menu(REPORTS)
-        return self.wait_visibility(REPORTS, timeout=WAIT_TIMEOUT)
 
-    def open_categories_report(self):
-        self.click(self.CATEGORIES)
+    def open_personal_report(self):
+        self.scroll_until_visible(self.by_text_contains(self.TEXT_FIND), self.CONTENT, max_scrolls=6)
+        self.wait_visibility(self.by_text_contains(self.TEXT_FIND), WAIT_TIMEOUT)
+        print("Informe Gasto por comensal localizado")
+        self.click(self.PERSONAL, WAIT_TIMEOUT)
 
-    def verify_categories_report(self):
-        self.wait_visibility(self.TITLE_CATEGORIES)
-        self.wait_visibility(self.DISTRIBUTION)
-        self.mobile.swipe_up()
-        self.wait_visibility(self.CARNES)
+    def verify_personal_report(self):
+        for employee in (SHIFT_EMPLOYEE, SHIFT_EMPLOYEE2):
+            self.scroll_until_visible(self.by_text_contains(employee), self.CONTENT, max_scrolls=6)
+            self.wait_visibility(self.by_text_contains(employee), WAIT_TIMEOUT)
+            print(f"Empleado comprobado en el informe Personal: {employee}")

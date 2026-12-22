@@ -13,6 +13,7 @@ REST1_USER_PIN = "1234"
 INITIAL_USER = "EA"
 REST2_PIN = "2222"
 SHIFT_EMPLOYEE = "Elena Aguirre"
+SHIFT_EMPLOYEE2 = "Íñigo Etxebarria"
 
 # Opciones
 TABLES_SEE = "Vista de mesas"

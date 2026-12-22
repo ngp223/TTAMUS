@@ -3,7 +3,7 @@ Feature: Reports POS
   Background:
     Given estoy logueado en el POS
 
-  Scenario: Informes, categorías
+  Scenario: Informes, personal
     When accedo al módulo de informes
-    And accedo al informe de categorías
-    Then compruebo el informe de categorías
+    And accedo al informe de personal
+    Then compruebo el informe de personal

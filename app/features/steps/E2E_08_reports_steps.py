@@ -8,11 +8,11 @@ def open_reports(context):
     context.reports_page.open_reports()
 
 
-@when("accedo al informe de categorías")
-def open_categories_report(context):
-    context.reports_page.open_categories_report()
+@when("accedo al informe de personal")
+def open_personal_report(context):
+    context.reports_page.open_personal_report()
 
 
-@then("compruebo el informe de categorías")
-def verify_categories_report(context):
-    context.reports_page.verify_categories_report()
+@then("compruebo el informe de personal")
+def verify_personal_report(context):
+    context.reports_page.verify_personal_report()
