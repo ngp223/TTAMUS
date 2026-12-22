@@ -31,8 +31,7 @@ class MenuTypesPage(BasePage):
         self.menu_type_created = None
 
     def open_menutypes(self):
-        self.open_menu("Cartas")
-        # Esperar a que cargue el listado antes de crear una carta
+        self.go_to_menu("Cartas")
         self.wait_visibility(self.BIN, timeout=20)
 
     def create_new_menutype(self, timeout=max(WAIT_TIMEOUT, 25)):
