@@ -32,6 +32,8 @@ class MenuTypesPage(BasePage):
 
     def open_menutypes(self):
         self.open_menu("Cartas")
+        # Esperar a que cargue el listado antes de crear una carta
+        self.wait_visibility(self.BIN, timeout=20)
 
     def create_new_menutype(self, timeout=max(WAIT_TIMEOUT, 25)):
         self.menu_type_created = f"Carta QA {datetime.now().strftime('%Y%m%d_%H%M%S')}"
